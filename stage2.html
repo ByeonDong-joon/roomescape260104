@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2단계: 미친 시계를 멈춰라</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* FHD 90% 화면 맞춤, 스크롤 없음 */
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-image: url('stage2bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: 90vh;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px 30px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 제목 */
+        h2 {
+            font-size: 28px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 5px;
+        }
+
+        /* 스토리 텍스트 */
+        .story-text {
+            font-size: 16px;
+            color: #FFFFFF;
+            margin: 5px 0;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        /* 시계 게임 영역 */
+        .clock-area {
+            position: relative;
+            width: 350px;
+            height: 420px;
+            margin: 5px auto;
+        }
+
+        .clock-body {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .clock-body img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* 초록색 목표 영역 - 시계 아래에 크게 표시 */
+        .target-zone {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 80px;
+            background: linear-gradient(180deg, rgba(46, 204, 113, 0.8) 0%, rgba(46, 204, 113, 0.4) 100%);
+            border: 3px solid #2ecc71;
+            border-radius: 10px;
+            z-index: 3;
+            box-shadow: 0 0 30px rgba(46, 204, 113, 1), inset 0 0 20px rgba(46, 204, 113, 0.5);
+            animation: glowPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(46, 204, 113, 1), inset 0 0 20px rgba(46, 204, 113, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 50px rgba(46, 204, 113, 1), inset 0 0 30px rgba(46, 204, 113, 0.8);
+            }
+        }
+
+        /* 시계추 컨테이너 */
+        .pendulum-container {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translateX(-50%);
+            transform-origin: top center;
+            z-index: 5;
+            width: 80px;
+            height: 180px;
+        }
+
+        .pendulum {
+            width: 100%;
+            height: 100%;
+            transform-origin: top center;
+        }
+
+        .pendulum img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* 상태 표시 */
+        .status-area {
+            text-align: center;
+            margin: 5px 0;
+        }
+
+        #level-display {
+            color: #FFD700;
+            font-size: 22px;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        #speed-display {
+            color: #e74c3c;
+            font-size: 16px;
+            margin-top: 3px;
+        }
+
+        #status {
+            font-weight: 700;
+            font-size: 18px;
+            color: #f39c12;
+            margin-top: 5px;
+            text-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+        }
+
+        .instruction {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-radius: 10px;
+            margin: 5px 0;
+            border: 2px solid rgba(46, 204, 113, 0.6);
+        }
+
+        .instruction p {
+            font-size: 14px;
+            color: #FFFFFF;
+            margin: 3px 0;
+        }
+
+        .instruction strong {
+            color: #FFD700;
+        }
+
+        .instruction .green {
+            color: #2ecc71;
+            font-weight: 700;
+        }
+
+        /* 버튼 */
+        .next-btn {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>⏰ 2단계: 미친 시계를 멈춰라!</h2>
+
+        <p class="story-text">
+            "복도의 괘종시계가 미친 듯이 흔들린다!<br>
+            시계추가 <strong>초록색 영역</strong> 안에 왔을 때 멈춰라!"
+        </p>
+
+        <div class="instruction">
+            <p>🎯 <span class="green">초록색 영역</span> 안에서 <strong>[스페이스바]</strong> 또는 <strong>[클릭]</strong></p>
+            <p style="color: #e74c3c;">⚠️ <strong>3번 연속 성공</strong> 필요! 라운드마다 속도 증가!</p>
+        </div>
+
+        <div class="status-area">
+            <p id="level-display">🔔 1 / 3 라운드</p>
+            <p id="speed-display">속도: ×1.0</p>
+            <p id="status">준비... 시계추를 멈춰라!</p>
+            <p id="easy-mode-notice" style="display: none; color: #2ecc71; font-size: 16px; margin-top: 5px;">🌟 이지모드:
+                1회 성공으로 통과!</p>
+        </div>
+
+        <div class="clock-area" id="clockArea">
+            <div class="clock-body">
+                <img src="clock.png" alt="괘종시계">
+            </div>
+            <div class="target-zone"></div>
+            <div class="pendulum-container">
+                <div class="pendulum" id="pendulum">
+                    <img src="pendulum.png" alt="시계추" id="pendulumImg">
+                </div>
+            </div>
+        </div>
+
+        <button class="next-btn" id="btn2" onclick="location.href='stage3.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        const pendulum = document.getElementById('pendulum');
+        const pendulumImg = document.getElementById('pendulumImg');
+        const status = document.getElementById('status');
+        const levelDisplay = document.getElementById('level-display');
+        const speedDisplay = document.getElementById('speed-display');
+        const clockArea = document.getElementById('clockArea');
+
+        let round = 1;
+        let isRunning = true;
+        let animationId = null;
+        let currentAngle = 0;
+        let startTime = Date.now();
+        let gameStartTime = Date.now();
+        let easyMode = false;
+
+        // 3분(180초) 후 이지모드 활성화
+        setTimeout(() => {
+            if (document.getElementById('btn2').style.display !== 'block') {
+                easyMode = true;
+                document.getElementById('easy-mode-notice').style.display = 'block';
+                levelDisplay.innerText = '🌟 이지모드';
+                round = 1;
+                status.innerText = '🌟 1회만 성공하면 통과!';
+                status.style.color = '#2ecc71';
+            }
+        }, 180000);
+
+        // 기본 주기 1.5초, 라운드마다 50% 빨라짐
+        function getPeriod() {
+            // 라운드 1: 1.5초, 라운드 2: 1.0초, 라운드 3: 0.67초
+            return 1.5 / Math.pow(1.5, round - 1);
+        }
+
+        function getSpeedMultiplier() {
+            return Math.pow(1.5, round - 1).toFixed(1);
+        }
+
+        // 시계추 애니메이션 (JavaScript 제어)
+        function animatePendulum() {
+            if (!isRunning) return;
+
+            const elapsed = (Date.now() - startTime) / 1000;
+            const period = getPeriod();
+            const progress = (elapsed % period) / period;
+
+            // -30도 ~ +30도 사이를 왕복
+            currentAngle = 30 * Math.sin(2 * Math.PI * progress);
+            pendulum.style.transform = `rotate(${currentAngle}deg)`;
+
+            animationId = requestAnimationFrame(animatePendulum);
+        }
+
+        // 스페이스바 이벤트
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && isRunning) {
+                e.preventDefault();
+                checkWin();
+            }
+        });
+
+        // 클릭 이벤트
+        clockArea.addEventListener('click', () => {
+            if (isRunning) checkWin();
+        });
+
+        function checkWin() {
+            isRunning = false;
+            cancelAnimationFrame(animationId);
+
+            // 중앙 판정 (±10도 이내면 성공)
+            const tolerance = 10;
+
+            if (Math.abs(currentAngle) <= tolerance) {
+                // 성공!
+                pendulumImg.src = 'pendulum(winning).png';
+                status.innerText = "✅ 성공! 시계추를 멈췄다!";
+                status.style.color = "#2ecc71";
+
+                // 이지모드면 1회 성공으로 통과
+                if (easyMode || round >= 3) {
+                    // 통과!
+                    setTimeout(() => {
+                        const msg = easyMode
+                            ? "🌟 이지모드 통과!\n\n'오래 기다렸구나... 너희를 보내주지.'\n\n찰칵! 두 번째 자물쇠가 열렸습니다."
+                            : "🎉 시계가 완전히 멈췄다!\n\n'시간을 다루는 자만이 이 학교를 지배할 수 있다...'\n\n찰칵! 두 번째 자물쇠가 열렸습니다.";
+                        alert(msg);
+                        document.getElementById('btn2').style.display = 'block';
+                    }, 800);
+                } else {
+                    // 다음 라운드
+                    round++;
+                    setTimeout(() => {
+                        levelDisplay.innerText = `🔔 ${round} / 3 라운드`;
+                        speedDisplay.innerText = `속도: ×${getSpeedMultiplier()}`;
+                        speedDisplay.style.color = round === 2 ? '#e67e22' : '#e74c3c';
+                        status.innerText = "다음 라운드 준비... 더 빨라진다!";
+                        status.style.color = "#3498db";
+                        resetPendulum();
+                    }, 1200);
+                }
+            } else {
+                // 실패
+                status.innerText = `❌ 실패! (각도: ${currentAngle.toFixed(1)}°) 처음부터!`;
+                status.style.color = "#e74c3c";
+                round = 1;
+
+                setTimeout(() => {
+                    levelDisplay.innerText = "🔔 1 / 3 라운드";
+                    speedDisplay.innerText = "속도: ×1.0";
+                    speedDisplay.style.color = "#e74c3c";
+                    status.innerText = "다시 도전하세요...";
+                    status.style.color = "#f39c12";
+                    resetPendulum();
+                }, 1500);
+            }
+        }
+
+        function resetPendulum() {
+            pendulumImg.src = 'pendulum.png';
+            startTime = Date.now();
+            isRunning = true;
+            animatePendulum();
+
+            setTimeout(() => {
+                status.innerText = "준비... 시계추를 멈춰라!";
+                status.style.color = "#f39c12";
+            }, 500);
+        }
+
+        // 게임 시작
+        animatePendulum();
+    </script>
+</body>
+
+</html>

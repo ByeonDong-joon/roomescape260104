@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7단계: 어둠 속의 미술실</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="lock.js"></script>
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            cursor: none;
+        }
+
+
+        /* 무서운 그림들 */
+        .creepy-picture {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0.9;
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.8));
+        }
+
+        /* 게임 컨테이너 */
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 배경 (미술실) */
+        .background {
+            width: 100%;
+            height: 100%;
+            background: url('stage7bg.png') no-repeat center center/cover;
+            background-color: #1a1a2e;
+            position: relative;
+        }
+
+        /* 숨겨진 단서들 */
+        .clue {
+            position: absolute;
+            font-size: 4rem;
+            font-weight: bold;
+            color: rgba(255, 50, 50, 0.9);
+            text-shadow: 0 0 15px red, 0 0 30px darkred;
+            font-family: 'Creepster', cursive;
+            pointer-events: none;
+        }
+
+        .clue.found {
+            color: rgba(50, 255, 50, 0.9);
+            text-shadow: 0 0 15px lime, 0 0 30px green;
+        }
+
+        /* 으스스한 메시지 */
+        .spooky-msg {
+            position: absolute;
+            font-size: 1.2rem;
+            color: rgba(100, 100, 100, 0.6);
+            font-style: italic;
+            pointer-events: none;
+        }
+
+        /* 어둠 (손전등 효과 레이어) */
+        .darkness {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle 120px at var(--x, 50%) var(--y, 50%), transparent 0%, rgba(0, 0, 0, 0.97) 15%);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* 안내 문구 */
+        .guide {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            z-index: 20;
+            text-align: center;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .guide h3 {
+            margin: 0 0 5px 0;
+            font-size: 22px;
+            color: #FFD700;
+        }
+
+        .guide p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .guide strong {
+            color: #e74c3c;
+        }
+
+        /* 발견한 숫자 표시 */
+        .found-numbers {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 25px;
+            border-radius: 10px;
+            z-index: 20;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .found-numbers span {
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .found-item {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #555;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #555;
+        }
+
+        .found-item.revealed {
+            background: rgba(46, 204, 113, 0.3);
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+
+        /* 자물쇠 영역 */
+        .lock-area {
+            display: none;
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 2px solid #FFD700;
+        }
+
+        .lock-instruction {
+            color: #FFD700;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .next-btn {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="game-container">
+        <div class="background" id="gameArea">
+            <!-- 숨겨진 숫자 단서들 -->
+            <div class="clue" id="clue1" style="top: 25%; left: 15%;" data-number="3">3</div>
+            <div class="clue" id="clue2" style="top: 75%; left: 25%;" data-number="7">7</div>
+            <div class="clue" id="clue3" style="top: 35%; left: 75%;" data-number="1">1</div>
+            <div class="clue" id="clue4" style="top: 65%; left: 65%;" data-number="5">5</div>
+
+            <!-- 무서운 그림들 -->
+            <img class="creepy-picture" src="picture1.png" style="top: 10%; left: 40%; width: 120px;">
+            <img class="creepy-picture" src="picture2.png" style="top: 55%; left: 10%; width: 100px;">
+            <img class="creepy-picture" src="picture3.png" style="top: 20%; left: 85%; width: 110px;">
+            <img class="creepy-picture" src="picture4.png" style="top: 70%; left: 50%; width: 130px;">
+
+            <!-- 으스스한 메시지들 -->
+            <div class="spooky-msg" style="top: 50%; left: 45%;">(살려줘...)</div>
+            <div class="spooky-msg" style="top: 15%; left: 60%;">(누군가 본다...)</div>
+            <div class="spooky-msg" style="top: 85%; left: 70%;">(도망쳐!)</div>
+        </div>
+
+        <div class="darkness" id="flashlight"></div>
+
+        <!-- 손전등 커서 이미지 -->
+        <img class="flashlight-cursor" id="flashlightCursor" src="flashlight.png" alt="손전등">
+
+        <div class="guide">
+            <h3>🔦 7단계: 어둠 속의 미술실</h3>
+            <p>정전이다... 마우스로 주변을 비춰서<br><strong>벽에 쓰인 붉은 숫자 4개</strong>를 모두 찾아라!</p>
+        </div>
+
+        <div class="found-numbers">
+            <span>발견한 숫자:</span>
+            <div class="found-item" id="slot1">?</div>
+            <div class="found-item" id="slot2">?</div>
+            <div class="found-item" id="slot3">?</div>
+            <div class="found-item" id="slot4">?</div>
+        </div>
+
+        <div class="lock-area" id="lockArea">
+            <p class="lock-instruction">찾은 숫자를 순서대로 입력하세요!</p>
+            <div class="lock-container" id="lock7"></div>
+        </div>
+
+        <button class="next-btn" id="btn7" onclick="location.href='stage8.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        const flashlight = document.getElementById('flashlight');
+        const flashlightCursor = document.getElementById('flashlightCursor');
+        const clues = document.querySelectorAll('.clue');
+        const foundNumbers = [];
+        let slotIndex = 0;
+
+        // 마우스 움직임 - 손전등 효과
+        document.addEventListener('mousemove', (e) => {
+            flashlight.style.setProperty('--x', e.clientX + 'px');
+            flashlight.style.setProperty('--y', e.clientY + 'px');
+            flashlightCursor.style.left = e.clientX + 'px';
+            flashlightCursor.style.top = e.clientY + 'px';
+            checkClueVisibility(e.clientX, e.clientY);
+        });
+
+        // 모바일 터치 지원
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            flashlight.style.setProperty('--x', touch.clientX + 'px');
+            flashlight.style.setProperty('--y', touch.clientY + 'px');
+            flashlightCursor.style.left = touch.clientX + 'px';
+            flashlightCursor.style.top = touch.clientY + 'px';
+            checkClueVisibility(touch.clientX, touch.clientY);
+        });
+
+        // 단서 발견 체크
+        function checkClueVisibility(x, y) {
+            clues.forEach(clue => {
+                if (clue.classList.contains('found')) return;
+
+                const rect = clue.getBoundingClientRect();
+                const clueCenterX = rect.left + rect.width / 2;
+                const clueCenterY = rect.top + rect.height / 2;
+
+                const distance = Math.sqrt(
+                    Math.pow(x - clueCenterX, 2) + Math.pow(y - clueCenterY, 2)
+                );
+
+                // 손전등 범위(120px) 안에 들어오면 발견
+                if (distance < 100) {
+                    discoverClue(clue);
+                }
+            });
+        }
+
+        function discoverClue(clue) {
+            clue.classList.add('found');
+            const number = clue.dataset.number;
+            foundNumbers.push(number);
+
+            // 발견한 숫자 표시
+            const slot = document.getElementById(`slot${slotIndex + 1}`);
+            slot.textContent = number;
+            slot.classList.add('revealed');
+            slotIndex++;
+
+            // 모든 숫자를 찾았으면 자물쇠 표시
+            if (foundNumbers.length === 4) {
+                setTimeout(() => {
+                    showLock();
+                }, 500);
+            }
+        }
+
+        function showLock() {
+            document.getElementById('lockArea').style.display = 'block';
+
+            // 정답: 발견한 순서대로 (3, 7, 1, 5)
+            const answer = foundNumbers.map(n => parseInt(n));
+
+            createLock('lock7', answer, 'num', () => {
+                document.getElementById('btn7').style.display = 'block';
+                setTimeout(() => {
+                    alert("✅ 정답입니다!\n\n찾은 숫자: " + foundNumbers.join(", ") + "\n\n'어둠 속에서도 빛을 찾는구나...'\n\n찰칵! 일곱 번째 자물쇠가 열렸습니다.");
+                }, 500);
+            });
+        }
+
+        // 3분 후 못 찾은 숫자 위치 힌트
+        setTimeout(() => {
+            if (foundNumbers.length < 4) {
+                // 못 찾은 숫자들 하이라이트
+                clues.forEach(clue => {
+                    if (!clue.classList.contains('found')) {
+                        clue.style.color = 'rgba(255, 255, 0, 1)';
+                        clue.style.textShadow = '0 0 30px yellow, 0 0 60px yellow';
+                        clue.style.fontSize = '5rem';
+                    }
+                });
+
+                // 어둠을 잠시 밝게
+                flashlight.style.background = 'rgba(0, 0, 0, 0.5)';
+
+                // 힌트 메시지
+                alert("💡 힌트: 못 찾은 숫자 위치가 잠깐 보입니다!");
+
+                // 1.5초 후 다시 어둡게
+                setTimeout(() => {
+                    clues.forEach(clue => {
+                        if (!clue.classList.contains('found')) {
+                            clue.style.color = 'rgba(255, 50, 50, 0.9)';
+                            clue.style.textShadow = '0 0 15px red, 0 0 30px darkred';
+                            clue.style.fontSize = '4rem';
+                        }
+                    });
+                    flashlight.style.background = 'radial-gradient(circle 120px at var(--x, 50%) var(--y, 50%), transparent 0%, rgba(0,0,0,0.97) 15%)';
+                }, 1500);
+            }
+        }, 180000); // 3분
+    </script>
+</body>
+
+</html>

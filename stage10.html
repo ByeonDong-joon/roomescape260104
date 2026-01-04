@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10단계: 사라진 친구를 찾아라</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-image: url('stage10bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            font-size: 26px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin: 10px 0;
+        }
+
+        .story-text {
+            font-size: 15px;
+            color: #FFFFFF;
+            margin: 10px 0;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px 20px;
+            border-radius: 10px;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        /* 진행 상황 */
+        .progress-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px 25px;
+            border-radius: 12px;
+        }
+
+        .progress-star {
+            width: 35px;
+            height: 35px;
+            background-image: url('star.png');
+            background-size: cover;
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .progress-star.completed {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .progress-text {
+            color: #FFD700;
+            font-size: 18px;
+            font-weight: 700;
+            margin-left: 15px;
+        }
+
+        /* 빈 책상 이미지 */
+        .desk-image {
+            width: 120px;
+            height: auto;
+            margin: 10px 0;
+            opacity: 0.8;
+        }
+
+        /* 이름 그리드 */
+        .name-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 15px auto;
+            max-width: 600px;
+        }
+
+        .name-tag {
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            padding: 12px 8px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #ecf0f1;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(52, 152, 219, 0.3);
+            text-align: center;
+        }
+
+        .name-tag:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.6);
+            border-color: #3498db;
+        }
+
+        /* 입력 */
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        input[type="text"] {
+            padding: 14px 20px;
+            font-size: 20px;
+            width: 300px;
+            border: 3px solid #3498db;
+            border-radius: 12px;
+            font-family: 'Nanum Gothic', sans-serif;
+            font-weight: 700;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            color: #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #f39c12;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+        }
+
+        .submit-btn {
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            transform: translateY(-2px);
+        }
+
+        /* 피드백 오버레이 */
+        .feedback-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .feedback-overlay.show {
+            display: flex;
+        }
+
+        .feedback-icon {
+            width: 120px;
+            height: 120px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .feedback-icon.success {
+            background-image: url('victory.png');
+        }
+
+        .feedback-icon.fail {
+            background-image: url('warning.png');
+        }
+
+        .feedback-text {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        /* 힌트 */
+        .hint-area {
+            display: none;
+            margin-top: 15px;
+            background: rgba(241, 196, 15, 0.9);
+            padding: 12px 20px;
+            border-radius: 10px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .name-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+
+            .name-tag {
+                font-size: 13px;
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🕵️ 10단계: 사라진 친구를 찾아라</h2>
+
+        <p class="story-text">
+            "마지막 시험이다. 우리 반 친구 <strong>20명</strong> 중 <strong style="color: #e74c3c;">한 명</strong>이 사라졌다.<br>
+            누가 없는지 찾아라! <strong>5번 연속 성공</strong>해야 마지막 자물쇠가 열린다."
+        </p>
+
+        <div class="progress-area">
+            <div class="progress-star" id="star1"></div>
+            <div class="progress-star" id="star2"></div>
+            <div class="progress-star" id="star3"></div>
+            <div class="progress-star" id="star4"></div>
+            <div class="progress-star" id="star5"></div>
+            <span class="progress-text">라운드 <span id="roundCount">1</span> / 5</span>
+        </div>
+
+        <img src="schooldesk.png" class="desk-image" alt="빈 책상">
+
+        <div class="name-grid" id="nameBoard"></div>
+
+        <div class="input-area">
+            <input type="text" id="answerInput" placeholder="사라진 친구 이름 입력">
+            <button class="submit-btn" onclick="checkAnswer()">확인하기 ✔️</button>
+        </div>
+
+        <div class="hint-area" id="hintArea">
+            💡 힌트: 사라진 친구의 첫 글자는 '<span id="hintLetter">?</span>' 입니다!
+        </div>
+
+        <button class="next-btn" id="btn10" onclick="location.href='finish.html'">
+            최종 탈출! 🏆
+        </button>
+    </div>
+
+    <!-- 피드백 오버레이 -->
+    <div class="feedback-overlay" id="feedbackOverlay">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <p class="feedback-text" id="feedbackText"></p>
+    </div>
+
+    <script>
+        const allNames = [
+            "귀한", "로윤", "승혁", "건우", "대윤",
+            "도훈", "슬하", "채율", "태윤", "호연",
+            "지윤", "로울", "유준", "정원", "지영",
+            "서윤", "시우", "이현", "율하", "여름"
+        ];
+
+        let currentRound = 1;
+        let missingName = '';
+        let gameWon = false;
+        let hintTimer = null;
+
+        function setupRound() {
+            // 힌트 숨기기 및 타이머 리셋
+            document.getElementById('hintArea').style.display = 'none';
+            if (hintTimer) {
+                clearTimeout(hintTimer);
+            }
+
+            // 랜덤으로 한 명 제거
+            const missingIndex = Math.floor(Math.random() * allNames.length);
+            missingName = allNames[missingIndex];
+            const displayNames = allNames.filter((_, i) => i !== missingIndex);
+
+            // 섞어서 보여주기
+            displayNames.sort(() => 0.5 - Math.random());
+
+            const board = document.getElementById('nameBoard');
+            board.innerHTML = '';
+
+            displayNames.forEach(name => {
+                const div = document.createElement('div');
+                div.className = 'name-tag';
+                div.innerText = name;
+                board.appendChild(div);
+            });
+
+            // 입력창 초기화
+            document.getElementById('answerInput').value = '';
+
+            // 힌트 첫 글자 설정
+            document.getElementById('hintLetter').textContent = missingName.charAt(0);
+
+            // 1분 후 힌트 표시 타이머 시작
+            hintTimer = setTimeout(() => {
+                if (!gameWon) {
+                    document.getElementById('hintArea').style.display = 'block';
+                }
+            }, 60000); // 1분
+
+            console.log('라운드', currentRound, '정답:', missingName);
+        }
+
+        function checkAnswer() {
+            if (gameWon) return;
+
+            const input = document.getElementById('answerInput').value.trim();
+
+            if (input === '') {
+                alert("이름을 입력해주세요!");
+                return;
+            }
+
+            if (input === missingName) {
+                // 정답! 힌트 타이머 취소
+                if (hintTimer) {
+                    clearTimeout(hintTimer);
+                }
+
+                showFeedback(true, `✅ 정답! "${missingName}" 이었습니다!`);
+
+                // 별 채우기
+                document.getElementById(`star${currentRound}`).classList.add('completed');
+
+                setTimeout(() => {
+                    hideFeedback();
+
+                    if (currentRound >= 5) {
+                        // 5라운드 모두 성공!
+                        gameWon = true;
+                        setTimeout(() => {
+                            alert("🎉 축하합니다!\n\n5번 모두 성공!\n\n'빈자리를 알아차리는 마음...\n그것이 진정한 친구의 마음이다.'\n\n찰칵! 마지막 자물쇠가 열렸습니다!");
+                            document.getElementById('btn10').style.display = 'block';
+                        }, 300);
+                    } else {
+                        // 다음 라운드
+                        currentRound++;
+                        document.getElementById('roundCount').textContent = currentRound;
+                        setupRound();
+                    }
+                }, 1500);
+            } else {
+                // 오답
+                showFeedback(false, `❌ 틀렸습니다!\n"${input}"(이)가 아닙니다.`);
+
+                setTimeout(() => {
+                    hideFeedback();
+                }, 1500);
+            }
+        }
+
+        function showFeedback(success, message) {
+            const overlay = document.getElementById('feedbackOverlay');
+            const icon = document.getElementById('feedbackIcon');
+            const text = document.getElementById('feedbackText');
+
+            icon.className = 'feedback-icon ' + (success ? 'success' : 'fail');
+            text.textContent = message;
+            overlay.classList.add('show');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedbackOverlay').classList.remove('show');
+        }
+
+        // Enter 키로도 제출 가능
+        document.getElementById('answerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // 첫 라운드 시작
+        setupRound();
+    </script>
+</body>
+
+</html>

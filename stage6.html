@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6단계: 운명의 선택</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-image: url('stage6.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: 90vh;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 20px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            font-size: 26px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 5px;
+        }
+
+        .story-text {
+            font-size: 14px;
+            color: #FFFFFF;
+            margin: 5px 0;
+            text-align: center;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        /* 상태 표시 */
+        .status-area {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 20px;
+            border-radius: 10px;
+            margin: 8px 0;
+            text-align: center;
+        }
+
+        .status-text {
+            color: #FFFFFF;
+            font-size: 16px;
+        }
+
+        .remaining {
+            color: #2ecc71;
+            font-weight: 700;
+        }
+
+        /* 숫자 그리드 */
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin: 10px 0;
+            max-width: 600px;
+        }
+
+        .door-btn {
+            width: 50px;
+            height: 55px;
+            background-image: url('door.png');
+            background-size: cover;
+            background-position: center;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+            text-shadow: 1px 1px 2px #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .door-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+
+        .door-btn.clicked {
+            display: none;
+        }
+
+        /* 오버레이 (실패/성공) */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overlay.show {
+            display: flex;
+        }
+
+        .overlay img {
+            max-width: 350px;
+            max-height: 350px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+
+        .overlay.success img {
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        }
+
+        .overlay-message {
+            display: none;
+            color: #e74c3c;
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 20px;
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        .overlay.success .overlay-message {
+            color: #2ecc71;
+        }
+
+        .retry-btn {
+            display: none;
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .retry-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            transform: scale(1.05);
+        }
+
+        .next-btn {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🎲 6단계: 운명의 선택</h2>
+
+        <p class="story-text">
+            "100개의 문 중 <strong>단 하나</strong>만 열린다...<br>
+            운명의 숫자를 찾아라!"
+        </p>
+
+        <div class="status-area">
+            <p class="status-text">남은 문: <span class="remaining" id="remaining">100</span>개</p>
+        </div>
+
+        <div class="number-grid" id="numberGrid">
+            <!-- 숫자 버튼이 여기에 생성됨 -->
+        </div>
+
+        <button class="next-btn" id="btn6" onclick="location.href='stage7.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <!-- 실패 오버레이 -->
+    <div class="overlay" id="failOverlay">
+        <img src="fail.png" alt="실패">
+        <p class="overlay-message" id="failMessage">💀 실패하였습니다!</p>
+        <button class="retry-btn" id="retryBtn" onclick="closeOverlay()">다시 도전하기</button>
+    </div>
+
+    <!-- 성공 오버레이 -->
+    <div class="overlay success" id="successOverlay">
+        <img src="success.png" alt="성공">
+        <p class="overlay-message" id="successMessage">🎉 정답을 찾았습니다!</p>
+        <button class="next-btn" id="successBtn" onclick="location.href='stage7.html'" style="display: none;">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        // 정답 숫자 (localStorage에 저장하여 유지)
+        let correctNumber = localStorage.getItem('stage6_correct');
+        if (!correctNumber) {
+            correctNumber = Math.floor(Math.random() * 100) + 1;
+            localStorage.setItem('stage6_correct', correctNumber);
+        } else {
+            correctNumber = parseInt(correctNumber);
+        }
+
+        // 클릭한 숫자 목록 (localStorage에 저장)
+        let clickedNumbers = JSON.parse(localStorage.getItem('stage6_clicked') || '[]');
+
+        // 숫자 버튼 생성
+        function createButtons() {
+            const grid = document.getElementById('numberGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= 100; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'door-btn';
+                btn.textContent = i;
+                btn.dataset.number = i;
+
+                // 이미 클릭한 숫자는 숨김
+                if (clickedNumbers.includes(i)) {
+                    btn.classList.add('clicked');
+                }
+
+                btn.addEventListener('click', () => checkNumber(i, btn));
+                grid.appendChild(btn);
+            }
+
+            updateRemaining();
+        }
+
+        function updateRemaining() {
+            const remaining = 100 - clickedNumbers.length;
+            document.getElementById('remaining').textContent = remaining;
+        }
+
+        function checkNumber(num, btn) {
+            // 클릭 기록 저장
+            if (!clickedNumbers.includes(num)) {
+                clickedNumbers.push(num);
+                localStorage.setItem('stage6_clicked', JSON.stringify(clickedNumbers));
+            }
+
+            btn.classList.add('clicked');
+            updateRemaining();
+
+            if (num === correctNumber) {
+                // 성공!
+                showSuccessOverlay();
+            } else {
+                // 실패
+                showFailOverlay();
+            }
+        }
+
+        function showFailOverlay() {
+            const overlay = document.getElementById('failOverlay');
+            overlay.classList.add('show');
+
+            // 2.5초 후 메시지와 버튼 표시
+            setTimeout(() => {
+                document.getElementById('failMessage').style.display = 'block';
+                document.getElementById('retryBtn').style.display = 'block';
+            }, 2500);
+        }
+
+        function showSuccessOverlay() {
+            const overlay = document.getElementById('successOverlay');
+            overlay.classList.add('show');
+
+            // 바로 메시지와 버튼 표시
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('successBtn').style.display = 'block';
+
+                // 게임 클리어 - localStorage 초기화
+                localStorage.removeItem('stage6_correct');
+                localStorage.removeItem('stage6_clicked');
+            }, 1000);
+        }
+
+        function closeOverlay() {
+            document.getElementById('failOverlay').classList.remove('show');
+            document.getElementById('failMessage').style.display = 'none';
+            document.getElementById('retryBtn').style.display = 'none';
+        }
+
+        // 게임 시작
+        createButtons();
+    </script>
+</body>
+
+</html>

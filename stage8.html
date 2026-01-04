@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8단계: 미로 탈출</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+        }
+
+        .container {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            font-size: 24px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin: 5px 0;
+        }
+
+        .story-text {
+            font-size: 14px;
+            color: #FFFFFF;
+            margin: 5px 0;
+            text-align: center;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        /* 미로 영역 */
+        .maze-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        canvas {
+            border: 4px solid #8B4513;
+            box-shadow: 0 0 30px rgba(139, 69, 19, 0.5);
+            background: #f5f5dc;
+        }
+
+        /* 컨트롤 버튼 */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 50px);
+            grid-template-rows: repeat(2, 50px);
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .ctrl-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #5f4dd0 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.95);
+        }
+
+        .ctrl-btn.empty {
+            visibility: hidden;
+        }
+
+        .guide-text {
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .next-btn {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🚪 8단계: 미로 탈출</h2>
+
+        <p class="story-text">
+            "복잡한 미로를 통과해야 탈출할 수 있다...<br>
+            <strong>방향키</strong>로 플레이어(🟡)를 출구(🟢)까지 이동시켜라!"
+        </p>
+
+        <div class="maze-area">
+            <canvas id="mazeCanvas" width="700" height="700"></canvas>
+
+            <div class="controls">
+                <div class="ctrl-btn empty"></div>
+                <button class="ctrl-btn" id="btnUp">↑</button>
+                <div class="ctrl-btn empty"></div>
+                <button class="ctrl-btn" id="btnLeft">←</button>
+                <button class="ctrl-btn" id="btnDown">↓</button>
+                <button class="ctrl-btn" id="btnRight">→</button>
+            </div>
+
+            <p class="guide-text">PC: 방향키 | 모바일: 버튼 길게 누르기</p>
+        </div>
+
+        <button class="next-btn" id="btn8" onclick="location.href='stage9.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 게임 상태
+        let gameWon = false;
+
+        // 플레이어 상태
+        let player = { x: 25, y: 25, radius: 5 };
+        let exit = { x: 675, y: 675, radius: 7 };
+
+        // 이동 상태
+        let keys = { up: false, down: false, left: false, right: false };
+        const speed = 2.5;
+
+        // 미로 벽 (선분으로 정의)
+        const walls = [];
+
+        // 복잡한 사각형 미로 생성 (선 기반)
+        function createMaze() {
+            const cellSize = 18; // 셀 크기
+            const cols = 35;
+            const rows = 35;
+
+            // 미로 그리드 (0 = 방문안함, 1 = 방문)
+            const visited = Array(rows).fill().map(() => Array(cols).fill(false));
+
+            // 벽 상태 (각 셀의 상/우 벽)
+            const hWalls = Array(rows + 1).fill().map(() => Array(cols).fill(true));
+            const vWalls = Array(rows).fill().map(() => Array(cols + 1).fill(true));
+
+            // DFS로 미로 생성
+            function carve(x, y) {
+                visited[y][x] = true;
+
+                const directions = [
+                    { dx: 0, dy: -1, wall: 'h', wx: x, wy: y },      // 위
+                    { dx: 1, dy: 0, wall: 'v', wx: x + 1, wy: y },   // 오른쪽
+                    { dx: 0, dy: 1, wall: 'h', wx: x, wy: y + 1 },   // 아래
+                    { dx: -1, dy: 0, wall: 'v', wx: x, wy: y }       // 왼쪽
+                ];
+
+                // 랜덤 순서로 방향 선택
+                for (let i = directions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [directions[i], directions[j]] = [directions[j], directions[i]];
+                }
+
+                for (const dir of directions) {
+                    const nx = x + dir.dx;
+                    const ny = y + dir.dy;
+
+                    if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !visited[ny][nx]) {
+                        if (dir.wall === 'h') {
+                            hWalls[dir.wy][dir.wx] = false;
+                        } else {
+                            vWalls[dir.wy][dir.wx] = false;
+                        }
+                        carve(nx, ny);
+                    }
+                }
+            }
+
+            carve(0, 0);
+
+            // 외곽 벽은 유지
+            for (let i = 0; i < cols; i++) {
+                hWalls[0][i] = true;
+                hWalls[rows][i] = true;
+            }
+            for (let i = 0; i < rows; i++) {
+                vWalls[i][0] = true;
+                vWalls[i][cols] = true;
+            }
+
+            // 입구와 출구 열기
+            hWalls[0][0] = false;  // 입구 (왼쪽 상단)
+            hWalls[rows][cols - 1] = false;  // 출구 (오른쪽 하단)
+
+            // 벽을 선분으로 변환
+            const offsetX = (canvas.width - cols * cellSize) / 2;
+            const offsetY = (canvas.height - rows * cellSize) / 2;
+
+            // 수평 벽
+            for (let y = 0; y <= rows; y++) {
+                let lineStart = null;
+                for (let x = 0; x <= cols; x++) {
+                    if (x < cols && hWalls[y][x]) {
+                        if (lineStart === null) lineStart = x;
+                    } else {
+                        if (lineStart !== null) {
+                            walls.push({
+                                x1: offsetX + lineStart * cellSize,
+                                y1: offsetY + y * cellSize,
+                                x2: offsetX + x * cellSize,
+                                y2: offsetY + y * cellSize
+                            });
+                            lineStart = null;
+                        }
+                    }
+                }
+            }
+
+            // 수직 벽
+            for (let x = 0; x <= cols; x++) {
+                let lineStart = null;
+                for (let y = 0; y <= rows; y++) {
+                    if (y < rows && vWalls[y][x]) {
+                        if (lineStart === null) lineStart = y;
+                    } else {
+                        if (lineStart !== null) {
+                            walls.push({
+                                x1: offsetX + x * cellSize,
+                                y1: offsetY + lineStart * cellSize,
+                                x2: offsetX + x * cellSize,
+                                y2: offsetY + y * cellSize
+                            });
+                            lineStart = null;
+                        }
+                    }
+                }
+            }
+
+            // 시작점과 출구 위치 설정
+            player.x = offsetX + cellSize / 2;
+            player.y = offsetY + cellSize / 2;
+            exit.x = offsetX + (cols - 0.5) * cellSize;
+            exit.y = offsetY + (rows - 0.5) * cellSize;
+        }
+
+        // 충돌 감지 (선분과 원)
+        function checkCollision(newX, newY) {
+            for (const wall of walls) {
+                const dist = distToSegment(newX, newY, wall.x1, wall.y1, wall.x2, wall.y2);
+                if (dist < player.radius + 2) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 점과 선분 사이 거리
+        function distToSegment(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq === 0) return Math.sqrt((px - x1) ** 2 + (py - y1) ** 2);
+
+            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+            const projX = x1 + t * dx;
+            const projY = y1 + t * dy;
+            return Math.sqrt((px - projX) ** 2 + (py - projY) ** 2);
+        }
+
+        // 렌더링
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 배경
+            ctx.fillStyle = '#f5f5dc';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 벽 그리기 (검은 선)
+            ctx.strokeStyle = '#1a1a1a';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            for (const wall of walls) {
+                ctx.beginPath();
+                ctx.moveTo(wall.x1, wall.y1);
+                ctx.lineTo(wall.x2, wall.y2);
+                ctx.stroke();
+            }
+
+            // 출구
+            ctx.beginPath();
+            ctx.arc(exit.x, exit.y, exit.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#2ecc71';
+            ctx.fill();
+            ctx.strokeStyle = '#27ae60';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 플레이어
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFD700';
+            ctx.fill();
+            ctx.strokeStyle = '#FFA500';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // 게임 루프
+        function gameLoop() {
+            if (gameWon) return;
+
+            let newX = player.x;
+            let newY = player.y;
+
+            if (keys.up) newY -= speed;
+            if (keys.down) newY += speed;
+            if (keys.left) newX -= speed;
+            if (keys.right) newX += speed;
+
+            // 충돌 체크 (X, Y 개별)
+            if (!checkCollision(newX, player.y)) {
+                player.x = newX;
+            }
+            if (!checkCollision(player.x, newY)) {
+                player.y = newY;
+            }
+
+            // 출구 도착 체크
+            const dx = player.x - exit.x;
+            const dy = player.y - exit.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < player.radius + exit.radius) {
+                gameWon = true;
+                setTimeout(() => {
+                    alert("🎉 미로를 탈출했다!\n\n'이 학교의 미로를 통과하다니... 대단하구나.'\n\n찰칵! 여덟 번째 자물쇠가 열렸습니다.");
+                    document.getElementById('btn8').style.display = 'block';
+                }, 300);
+            }
+
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 키보드 이벤트
+        document.addEventListener('keydown', (e) => {
+            switch (e.key) {
+                case 'ArrowUp': keys.up = true; e.preventDefault(); break;
+                case 'ArrowDown': keys.down = true; e.preventDefault(); break;
+                case 'ArrowLeft': keys.left = true; e.preventDefault(); break;
+                case 'ArrowRight': keys.right = true; e.preventDefault(); break;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            switch (e.key) {
+                case 'ArrowUp': keys.up = false; break;
+                case 'ArrowDown': keys.down = false; break;
+                case 'ArrowLeft': keys.left = false; break;
+                case 'ArrowRight': keys.right = false; break;
+            }
+        });
+
+        // 모바일 버튼 이벤트
+        function setupMobileControls() {
+            const btnUp = document.getElementById('btnUp');
+            const btnDown = document.getElementById('btnDown');
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+
+            btnUp.addEventListener('touchstart', (e) => { keys.up = true; e.preventDefault(); });
+            btnUp.addEventListener('touchend', () => keys.up = false);
+            btnDown.addEventListener('touchstart', (e) => { keys.down = true; e.preventDefault(); });
+            btnDown.addEventListener('touchend', () => keys.down = false);
+            btnLeft.addEventListener('touchstart', (e) => { keys.left = true; e.preventDefault(); });
+            btnLeft.addEventListener('touchend', () => keys.left = false);
+            btnRight.addEventListener('touchstart', (e) => { keys.right = true; e.preventDefault(); });
+            btnRight.addEventListener('touchend', () => keys.right = false);
+
+            btnUp.addEventListener('mousedown', () => keys.up = true);
+            btnUp.addEventListener('mouseup', () => keys.up = false);
+            btnUp.addEventListener('mouseleave', () => keys.up = false);
+            btnDown.addEventListener('mousedown', () => keys.down = true);
+            btnDown.addEventListener('mouseup', () => keys.down = false);
+            btnDown.addEventListener('mouseleave', () => keys.down = false);
+            btnLeft.addEventListener('mousedown', () => keys.left = true);
+            btnLeft.addEventListener('mouseup', () => keys.left = false);
+            btnLeft.addEventListener('mouseleave', () => keys.left = false);
+            btnRight.addEventListener('mousedown', () => keys.right = true);
+            btnRight.addEventListener('mouseup', () => keys.right = false);
+            btnRight.addEventListener('mouseleave', () => keys.right = false);
+        }
+
+        // 3분 후 힌트
+        setTimeout(() => {
+            if (!gameWon) {
+                alert("💡 힌트: 오른쪽 아래 모서리가 출구입니다! 벽을 따라 오른쪽, 아래 방향으로 이동해보세요.");
+            }
+        }, 180000);
+
+        // 초기화
+        createMaze();
+        setupMobileControls();
+        gameLoop();
+    </script>
+</body>
+
+</html>

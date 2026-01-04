@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 탈출 성공!</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            background-image: url('finalbg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* 무지개 축하 효과 */
+        .rainbow-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('rainbow.png');
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            animation: rainbowFade 2s ease-in-out 3s forwards;
+        }
+
+        @keyframes rainbowFade {
+            0% {
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+
+            100% {
+                opacity: 0.3;
+            }
+        }
+
+        /* 콘텐츠 영역 */
+        .content {
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInUp 1.5s ease-out 4s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 11번째 별 */
+        .star-11 {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            animation: starGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes starGlow {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0deg);
+                filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+            }
+
+            50% {
+                transform: scale(1.1) rotate(10deg);
+                filter: drop-shadow(0 0 40px rgba(255, 215, 0, 1));
+            }
+        }
+
+        /* 타이틀 */
+        h1 {
+            font-size: 48px;
+            color: #FFD700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 215, 0, 0.5);
+            margin: 15px 0;
+            animation: titlePulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.03);
+            }
+        }
+
+        h2 {
+            font-size: 28px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin: 10px 0;
+        }
+
+        /* 보물 상자 */
+        .treasure-box {
+            width: 200px;
+            height: auto;
+            margin: 20px 0;
+            animation: boxFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes boxFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* 스토리 텍스트 */
+        .story-box {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 25px 40px;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: 20px 0;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+        }
+
+        .story-text {
+            font-size: 17px;
+            color: #FFFFFF;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .story-text em {
+            color: #87CEEB;
+            font-style: italic;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        /* 버튼 */
+        .home-btn {
+            margin-top: 25px;
+            padding: 18px 50px;
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.5);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .home-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(243, 156, 18, 0.7);
+            background: linear-gradient(135deg, #e74c3c, #f39c12);
+        }
+
+        /* 크레딧 */
+        .credits {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        /* 초기 어두운 화면 */
+        .dark-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            animation: darkFade 3s ease-out forwards;
+        }
+
+        @keyframes darkFade {
+            0% {
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+
+        /* 오프닝 텍스트 */
+        .opening-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 110;
+            color: #FFD700;
+            font-size: 28px;
+            text-align: center;
+            animation: openingFade 3s ease-out forwards;
+        }
+
+        @keyframes openingFade {
+            0% {
+                opacity: 0;
+            }
+
+            30% {
+                opacity: 1;
+            }
+
+            70% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 오프닝 어두운 화면 -->
+    <div class="dark-overlay"></div>
+    <p class="opening-text">
+        10개의 자물쇠가 모두 열렸다...<br><br>
+        ⭐ 11번째 별의 비밀이 밝혀진다 ⭐
+    </p>
+
+    <!-- 무지개 축하 효과 -->
+    <div class="rainbow-overlay"></div>
+
+    <div class="container">
+        <div class="content">
+            <!-- 11번째 별 -->
+            <img src="star11.png" class="star-11" alt="11번째 별">
+
+            <!-- 타이틀 -->
+            <h1>🎉 탈출 성공! 🎉</h1>
+            <h2>밤의 학교: 11번째 별의 전설</h2>
+
+            <!-- 보물 상자 -->
+            <img src="treasurebox.png" class="treasure-box" alt="보물 상자">
+
+            <!-- 스토리 -->
+            <div class="story-box">
+                <p class="story-text">
+                    오래된 상자가 천천히 열렸다.<br><br>
+                    그 안에는 100년 전 사라진 학생들의 메시지가 담겨 있었다.<br><br>
+                    <em>"우리를 기억해줘서 고마워.<br>
+                        이제 우리도 편히 쉴 수 있어.<br>
+                        11번째 별이 되어 영원히 이 학교를 지킬게."</em><br><br>
+                    새벽 해가 떠오르며, 어둠이 걷히기 시작했다.<br><br>
+                    <strong>축하한다, 너는 모든 시련을 극복했다!</strong>
+                </p>
+            </div>
+
+            <!-- 버튼 -->
+            <a href="index.html" class="home-btn">🏠 처음으로 돌아가기</a>
+
+            <!-- 크레딧 -->
+            <p class="credits">
+                🌙 밤의 학교: 11번째 별의 전설 🌙<br>
+                Made with ❤️ for 4-2반
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 배경음악 중지 (있다면)
+        if (typeof bgm !== 'undefined' && bgm) {
+            bgm.pause();
+        }
+
+        // 콘솔 축하 메시지
+        console.log("🎉 축하합니다! 모든 스테이지를 클리어했습니다!");
+    </script>
+</body>
+
+</html>

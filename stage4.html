@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4단계: 100년 전 배움노트</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="lock.js"></script>
+    <style>
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-image: url('stage4bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: 90vh;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 30px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            font-size: 26px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 3px;
+        }
+
+        .story-text {
+            font-size: 14px;
+            color: #FFFFFF;
+            margin: 3px 0;
+            text-align: center;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        .notebook-cover {
+            width: 300px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        }
+
+        .notebook-cover:hover {
+            transform: scale(1.02);
+        }
+
+        .notebook-area {
+            display: none;
+            position: relative;
+            width: 650px;
+            max-width: 95%;
+        }
+
+        .notebook-bg {
+            width: 100%;
+            height: auto;
+        }
+
+        .notebook-content {
+            position: absolute;
+            top: 8%;
+            left: 10%;
+            right: 10%;
+            bottom: 8%;
+            overflow-y: auto;
+            font-family: 'Gowun Dodum', sans-serif;
+            font-size: 11px;
+            color: #2c1810;
+            line-height: 1.5;
+            padding: 5px;
+        }
+
+        .notebook-content h4 {
+            font-family: 'Nanum Pen Script', cursive;
+            font-size: 14px;
+            color: #5D4037;
+            margin: 6px 0 3px 0;
+            border-bottom: 1px dashed #8B4513;
+        }
+
+        .notebook-content p {
+            margin: 4px 0;
+            text-indent: 0.5em;
+            color: #3d2914;
+        }
+
+        .notebook-content .date-line {
+            text-align: right;
+            font-style: italic;
+            color: #666;
+            font-size: 10px;
+        }
+
+        .clue-box {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin: 5px 0;
+            border: 2px solid #FFD700;
+        }
+
+        .clue-box p {
+            color: #FFFFFF;
+            font-size: 13px;
+            margin: 3px 0;
+        }
+
+        .clue-box strong {
+            color: #FFD700;
+        }
+
+        /* 3분 후 힌트 */
+        .timer-hint {
+            display: none;
+            background: rgba(231, 76, 60, 0.3);
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-top: 5px;
+            border: 2px solid #e74c3c;
+        }
+
+        .timer-hint p {
+            color: #FFFF00;
+            font-size: 14px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        /* 노트 아래 자물쇠 영역 */
+        .lock-area-inline {
+            text-align: center;
+            margin-top: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .lock-instruction {
+            color: #FFFFFF;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .lock-instruction strong {
+            color: #FFD700;
+        }
+
+        .lock-instruction .order-hint {
+            color: #2ecc71;
+            font-weight: 700;
+        }
+
+        .next-btn {
+            margin-top: 10px;
+        }
+
+        .click-hint {
+            color: #FFD700;
+            font-size: 14px;
+            margin-top: 10px;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .find-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .find-btn:hover {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>📖 4단계: 100년 전 배움노트</h2>
+
+        <p class="story-text">
+            "책상 위에 빛바랜 공책이 놓여 있다... <strong>선생님들의 성함</strong>이 이 안에 숨어 있다고?"
+        </p>
+
+        <!-- 닫힌 노트 -->
+        <div id="closedNotebook">
+            <img src="close_notebook.png" alt="배움노트" class="notebook-cover" onclick="openNotebook()">
+            <p class="click-hint">👆 클릭하여 노트 열기</p>
+        </div>
+
+        <!-- 열린 노트 -->
+        <div class="notebook-area" id="openedNotebook">
+            <div class="clue-box">
+                <p>🔍 <strong>복식</strong>, <strong>정수</strong>, <strong>태수</strong>, <strong>세종</strong> - 각각 몇 번 등장할까요?
+                </p>
+            </div>
+
+            <div style="position: relative;">
+                <img src="open_notebook.png" alt="노트 속지" class="notebook-bg">
+                <div class="notebook-content">
+                    <p class="date-line">날짜: 1926년 10월 10일 | 작성자: 4학년 2반 김별</p>
+
+                    <h4>📚 [1교시 체육: 배드민턴]</h4>
+                    <p>오늘은 친구들과 배드민턴 경기를 했다. 혼자 하는 단식과 달리, 두 명이 팀을 이루는 복식 경기는 협동심이 중요하다. 선생님께서는 복식 경기 라인 안쪽으로 셔틀콕이 들어와야
+                        점수가 인정된다고 하셨다. 다음 체육 시간에도 복식 경기를 또 하고 싶다.</p>
+
+                    <h4>📚 [2교시 수학: 수의 체계]</h4>
+                    <p>새로운 수의 개념을 배웠다. 우리가 흔히 쓰는 자연수에 0과 음의 부호를 붙인 수를 합쳐서 정수라고 부른다. 특히 음의 정수는 기온이 영하일 때나 지하 층수를 나타낼 때
+                        쓰인다는 점이 신기했다.</p>
+
+                    <h4>📚 [3교시 사회: 이웃 나라의 역사]</h4>
+                    <p>옛 중국의 지방 행정 구역에 대해 배웠다. 넓은 땅을 다스리기 위해 군(郡)을 두었고, 그 지역의 행정과 군사를 맡아보는 으뜸 벼슬을 태수라고 불렀다고 한다.</p>
+
+                    <h4>📚 [4교시 국사: 조선의 위인]</h4>
+                    <p>가장 존경하는 왕, 세종대왕님에 대해 배웠다. 세종은 백성을 가르치는 바른 소리인 훈민정음을 창제하셨다. 또한 세종 시기에는 장영실을 등용하여 과학 기술을 크게 발전시켰다.
+                        세종실록을 읽어보면 그분이 얼마나 백성을 사랑했는지 알 수 있다. 나도 세종대왕처럼 훌륭한 사람이 되어야지.</p>
+                </div>
+            </div>
+
+            <!-- 3분 후 힌트 -->
+            <div class="timer-hint" id="timerHint">
+                <p>💡 힌트: 복식 3회, 정수 2회, 태수 1회, 세종 5회 나와요!</p>
+            </div>
+
+            <!-- 자물쇠 영역 (노트 아래에 바로 표시) -->
+            <div class="lock-area-inline">
+                <p class="lock-instruction">
+                    <strong>복식</strong>: __회 | <strong>정수</strong>: __회 | <strong>태수</strong>: __회 |
+                    <strong>세종</strong>: __회<br>
+                    <span class="order-hint">⚠️ 작은 숫자부터 차례대로 배열하세요!</span>
+                </p>
+                <div class="lock-container" id="lock4"></div>
+            </div>
+        </div>
+
+        <button class="next-btn" id="btn4" onclick="location.href='stage5.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        let hintTimer = null;
+
+        function openNotebook() {
+            document.getElementById('closedNotebook').style.display = 'none';
+            document.getElementById('openedNotebook').style.display = 'block';
+
+            // 3분(180초) 후 힌트 표시
+            hintTimer = setTimeout(() => {
+                document.getElementById('timerHint').style.display = 'block';
+            }, 180000);
+
+            // 자물쇠 생성
+            // 정답: 복식(3), 정수(2), 태수(1), 세종(5)
+            // 작은 숫자부터: 1, 2, 3, 5 → 1235
+            createLock('lock4', [1, 2, 3, 5], 'num', () => {
+                clearTimeout(hintTimer);
+                document.getElementById('btn4').style.display = 'block';
+                setTimeout(() => {
+                    alert("✅ 정답입니다!\n\n태수: 1회, 정수: 2회, 복식: 3회, 세종: 5회\n→ 작은 순서: 1, 2, 3, 5\n\n'옛 기록을 잘 읽는구나...'\n\n찰칵! 네 번째 자물쇠가 열렸습니다.");
+                }, 500);
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5단계: 선배님들의 졸업앨범</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-image: url('stage5bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: 90vh;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 20px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            font-size: 26px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 5px;
+        }
+
+        .story-text {
+            font-size: 14px;
+            color: #FFFFFF;
+            margin: 5px 0;
+            text-align: center;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        /* 상태 표시 */
+        .status-area {
+            display: flex;
+            gap: 30px;
+            margin: 8px 0;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 20px;
+            border-radius: 10px;
+        }
+
+        .lives-display {
+            color: #e74c3c;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .matches-display {
+            color: #2ecc71;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* 힌트 표시 */
+        .hint-display {
+            display: none;
+            color: #FFD700;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* 카드 그리드 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        /* 카드 스타일 */
+        .card {
+            width: 110px;
+            height: 140px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-back {
+            background-image: url('albumcover.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+            background-image: url('photoframe.png');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+
+        .card-front img {
+            width: 85px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 2px solid #8B4513;
+        }
+
+        .card-front .name {
+            margin-top: 5px;
+            font-size: 12px;
+            color: #3d2914;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .card.matched .card-inner {
+            opacity: 0.6;
+        }
+
+        .card.matched {
+            pointer-events: none;
+        }
+
+        .next-btn {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🎴 5단계: 선배님들의 졸업앨범</h2>
+
+        <p class="story-text">
+            "벽에 걸린 옛 졸업 사진들... 같은 얼굴을 찾아 짝을 맞춰라!<br>
+            <strong>5번 틀리기 전에</strong> 모든 짝을 찾아야 해!"
+        </p>
+
+        <div class="status-area">
+            <p class="lives-display">❤️ 남은 기회: <span id="lives">5</span></p>
+            <p class="matches-display">✅ 맞춘 쌍: <span id="matches">0</span> / 8</p>
+        </div>
+
+        <p class="hint-display" id="hintDisplay"></p>
+
+        <div class="card-grid" id="cardGrid">
+            <!-- 카드가 여기에 동적으로 생성됨 -->
+        </div>
+
+        <button class="next-btn" id="btn5" onclick="location.href='stage6.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        // 학생 목록 (9명 중 랜덤 8명 선택)
+        const allStudents = ['건우', '귀한', '대윤', '로윤', '서윤', '유준', '지영', '지윤', '호연'];
+
+        // 랜덤으로 1명 제외
+        const excludeIndex = Math.floor(Math.random() * allStudents.length);
+        const students = allStudents.filter((_, i) => i !== excludeIndex);
+
+        // 카드 배열 생성 (8쌍 = 16장)
+        let cards = [];
+        students.forEach(name => {
+            cards.push({ name: name, matched: false });
+            cards.push({ name: name, matched: false });
+        });
+
+        // 셔플
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        cards = shuffle(cards);
+
+        // 게임 상태
+        let lives = 5;
+        let maxLives = 5;
+        let matches = 0;
+        let flipped = [];
+        let canClick = true;
+        let gameStartTime = Date.now();
+        let bonusCount = 0;
+
+        // 1분마다 기회 +1 증가 (최대 계속 증가)
+        const bonusInterval = setInterval(() => {
+            if (matches < 8 && lives > 0) {
+                bonusCount++;
+                maxLives++;
+                lives++;
+                document.getElementById('lives').textContent = lives;
+                document.getElementById('hintDisplay').textContent = `🌟 기회가 ${maxLives}번으로 늘어났어요!`;
+                document.getElementById('hintDisplay').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('hintDisplay').style.display = 'none';
+                }, 3000);
+            } else {
+                clearInterval(bonusInterval);
+            }
+        }, 60000); // 1분
+
+        // 카드 생성
+        function createCards() {
+            const grid = document.getElementById('cardGrid');
+            grid.innerHTML = '';
+
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                cardEl.dataset.index = index;
+                cardEl.dataset.name = card.name;
+
+                cardEl.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-back"></div>
+                        <div class="card-front">
+                            <img src="${card.name}.png" alt="${card.name}">
+                        </div>
+                    </div>
+                `;
+
+                cardEl.addEventListener('click', () => flipCard(cardEl));
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function flipCard(cardEl) {
+            if (!canClick) return;
+            if (cardEl.classList.contains('flipped')) return;
+            if (cardEl.classList.contains('matched')) return;
+            if (flipped.length >= 2) return;
+
+            cardEl.classList.add('flipped');
+            flipped.push(cardEl);
+
+            if (flipped.length === 2) {
+                canClick = false;
+                setTimeout(checkMatch, 800);
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = flipped;
+
+            if (c1.dataset.name === c2.dataset.name) {
+                // 매칭 성공!
+                c1.classList.add('matched');
+                c2.classList.add('matched');
+                matches++;
+                document.getElementById('matches').textContent = matches;
+
+                if (matches === 8) {
+                    // 게임 클리어!
+                    setTimeout(() => {
+                        alert("🎉 모든 선배님을 찾았다!\n\n'우리 후배들이 찾아줘서 기쁘구나...'\n\n찰칵! 다섯 번째 자물쇠가 열렸습니다.");
+                        document.getElementById('btn5').style.display = 'block';
+                    }, 500);
+                }
+            } else {
+                // 매칭 실패
+                lives--;
+                document.getElementById('lives').textContent = lives;
+
+                c1.classList.remove('flipped');
+                c2.classList.remove('flipped');
+
+                if (lives <= 0) {
+                    // 게임 오버
+                    setTimeout(() => {
+                        alert("💀 기회를 모두 잃었다...\n\n처음부터 다시 도전하세요!");
+                        resetGame();
+                    }, 500);
+                }
+            }
+
+            flipped = [];
+            canClick = true;
+        }
+
+        function resetGame() {
+            lives = maxLives;
+            matches = 0;
+            flipped = [];
+            canClick = true;
+
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('matches').textContent = matches;
+
+            // 카드 섞기
+            cards = shuffle(cards);
+            createCards();
+        }
+
+        // 게임 시작
+        createCards();
+    </script>
+</body>
+
+</html>

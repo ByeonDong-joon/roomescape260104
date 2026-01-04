@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3단계: 귀신 선생님의 수학 문제</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="lock.js"></script>
+    <style>
+        /* FHD 90% 화면 맞춤, 스크롤 없음 */
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-image: url('stage3bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .container {
+            height: 90vh;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px 30px;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            font-size: 28px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 5px;
+        }
+
+        .story-text {
+            font-size: 16px;
+            color: #FFFFFF;
+            margin: 5px 0;
+            text-align: center;
+        }
+
+        .story-text strong {
+            color: #FFD700;
+        }
+
+        /* 게임 영역 */
+        .game-area {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        /* 귀신 선생님 */
+        .teacher-area {
+            width: 150px;
+            flex-shrink: 0;
+        }
+
+        .teacher-area img {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(100, 200, 255, 0.5));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* 칠판 영역 */
+        .chalkboard-area {
+            position: relative;
+            width: 550px;
+            height: 320px;
+            background-image: url('chalkboard.png');
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .problem-text {
+            font-family: 'Nanum Pen Script', cursive;
+            color: #FFFFFF;
+            font-size: 22px;
+            text-align: center;
+            line-height: 1.6;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        .problem-text .highlight {
+            color: #FFD700;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        /* 답 입력 영역 */
+        .answer-area {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .answer-input {
+            padding: 10px 15px;
+            font-size: 24px;
+            width: 120px;
+            text-align: center;
+            border: 3px solid #FFD700;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .submit-btn {
+            padding: 10px 20px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            transform: scale(1.05);
+        }
+
+        /* 힌트 영역 */
+        .hint-area {
+            display: none;
+            background: rgba(231, 76, 60, 0.3);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 2px solid #e74c3c;
+        }
+
+        .hint-area p {
+            color: #FFFF00;
+            font-size: 16px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        /* 진행 상태 */
+        .progress-area {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .dot.active {
+            background: #f39c12;
+            box-shadow: 0 0 15px rgba(243, 156, 18, 0.8);
+        }
+
+        .dot.complete {
+            background: #2ecc71;
+        }
+
+        /* 최종 문제 영역 */
+        .final-area {
+            display: none;
+            text-align: center;
+        }
+
+        .answers-summary {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 2px solid #FFD700;
+        }
+
+        .answers-summary p {
+            color: #FFFFFF;
+            font-size: 20px;
+            margin: 8px 0;
+        }
+
+        .answers-summary strong {
+            color: #2ecc71;
+        }
+
+        .lock-container {
+            margin: 15px 0;
+        }
+
+        .next-btn {
+            margin-top: 10px;
+        }
+
+        /* 문제 영역 숨기기 */
+        .problem-area {
+            display: block;
+        }
+
+        .problem-area.hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>📐 3단계: 귀신 선생님의 수학 문제</h2>
+
+        <p class="story-text">
+            "칠판에 저절로 분필이 움직인다...<br>
+            <strong>옛날 선생님 귀신</strong>이 내는 문제야. 3문제를 모두 풀어라!"
+        </p>
+
+        <div class="progress-area">
+            <div class="progress-dots">
+                <div class="dot active" id="dot1">1</div>
+                <div class="dot" id="dot2">2</div>
+                <div class="dot" id="dot3">3</div>
+            </div>
+        </div>
+
+        <!-- 문제 영역 -->
+        <div class="problem-area" id="problemArea">
+            <div class="game-area">
+                <div class="teacher-area">
+                    <img src="teacher.png" alt="귀신 선생님">
+                </div>
+
+                <div class="chalkboard-area">
+                    <div class="problem-text" id="problemText">
+                        <!-- 문제가 여기에 표시됨 -->
+                    </div>
+
+                    <div class="answer-area">
+                        <input type="number" class="answer-input" id="answerInput" placeholder="?">
+                        <button class="submit-btn" onclick="checkAnswer()">확인</button>
+                    </div>
+
+                    <div class="hint-area" id="hintArea">
+                        <p id="hintText"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 최종 자물쇠 영역 -->
+        <div class="final-area" id="finalArea">
+            <div class="answers-summary">
+                <p>3-1 정답: <strong id="ans1">320</strong></p>
+                <p>3-2 정답: <strong id="ans2">600</strong></p>
+                <p>3-3 정답: <strong id="ans3">108</strong></p>
+                <hr style="border-color: #FFD700; margin: 10px 0;">
+                <p style="font-size: 24px; color: #FFD700;">모두 더하면? <strong style="color: #2ecc71;">????</strong></p>
+            </div>
+
+            <div class="lock-container" id="lock3"></div>
+        </div>
+
+        <button class="next-btn" id="btn3" onclick="location.href='stage4.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        // 문제 데이터
+        const problems = [
+            {
+                text: `<p>1학년 = <strong>10</strong></p>
+                       <p>2학년 = <strong>20</strong></p>
+                       <p>3학년 = <strong>40</strong></p>
+                       <p style="margin-top: 15px;">6학년 = <span class="highlight">???</span></p>`,
+                answer: 320,
+                hint: "💡 힌트: 두 배씩 올라간다!"
+            },
+            {
+                text: `<p>1학년 & 4학년 = <strong>500</strong></p>
+                       <p>3학년 & 5학년 = <strong>200</strong></p>
+                       <p>6학년 & 6학년 = <strong>600</strong></p>
+                       <p>2학년 & 5학년 = <strong>100</strong></p>
+                       <p style="margin-top: 15px;">3학년 & 3학년 = <span class="highlight">???</span></p>`,
+                answer: 600,
+                hint: "💡 힌트: 1+4=5, 3+5=8→8-6=2, 6+6=12→12-6=6"
+            },
+            {
+                text: `<p>1학년1반 & 3학년2반 = <strong>54</strong></p>
+                       <p>2학년2반 & 5학년1반 = <strong>95</strong></p>
+                       <p>6학년2반 & 4학년1반 = <strong>165</strong></p>
+                       <p style="margin-top: 15px;">3학년3반 & 4학년2반 = <span class="highlight">???</span></p>`,
+                answer: 108,
+                hint: "💡 힌트: 11×2=22, 22+32=54 / 22×2=44, 44+51=95"
+            }
+        ];
+
+        let currentProblem = 0;
+        let answers = [];
+        let hintTimers = [];
+
+        // 페이지 로드 시 첫 문제 표시
+        window.onload = function () {
+            showProblem(0);
+        };
+
+        function showProblem(index) {
+            currentProblem = index;
+            const problem = problems[index];
+
+            document.getElementById('problemText').innerHTML = problem.text;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('hintArea').style.display = 'none';
+
+            // 진행 상태 업데이트
+            for (let i = 0; i < 3; i++) {
+                const dot = document.getElementById(`dot${i + 1}`);
+                dot.classList.remove('active', 'complete');
+                if (i < index) {
+                    dot.classList.add('complete');
+                } else if (i === index) {
+                    dot.classList.add('active');
+                }
+            }
+
+            // 2분 후 힌트 표시
+            clearTimeout(hintTimers[index]);
+            hintTimers[index] = setTimeout(() => {
+                document.getElementById('hintArea').style.display = 'block';
+                document.getElementById('hintText').textContent = problem.hint;
+            }, 120000); // 2분
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answerInput');
+            const userAnswer = parseInt(input.value);
+            const correctAnswer = problems[currentProblem].answer;
+
+            if (isNaN(userAnswer)) {
+                alert("숫자를 입력해주세요!");
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                answers.push(correctAnswer);
+                clearTimeout(hintTimers[currentProblem]);
+
+                // 진행 상태 업데이트
+                document.getElementById(`dot${currentProblem + 1}`).classList.remove('active');
+                document.getElementById(`dot${currentProblem + 1}`).classList.add('complete');
+
+                if (currentProblem < 2) {
+                    // 다음 문제로
+                    alert(`✅ 정답! (${correctAnswer})\n\n다음 문제로 넘어갑니다...`);
+                    showProblem(currentProblem + 1);
+                } else {
+                    // 모든 문제 완료 - 최종 자물쇠 표시
+                    alert(`✅ 정답! (${correctAnswer})\n\n모든 문제를 풀었다!\n이제 세 정답을 모두 더해 자물쇠를 풀어라!`);
+                    showFinalLock();
+                }
+            } else {
+                alert(`❌ 틀렸습니다!\n\n다시 생각해보세요.`);
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function showFinalLock() {
+            document.getElementById('problemArea').classList.add('hidden');
+            document.getElementById('finalArea').style.display = 'block';
+
+            // 정답 표시
+            document.getElementById('ans1').textContent = answers[0];
+            document.getElementById('ans2').textContent = answers[1];
+            document.getElementById('ans3').textContent = answers[2];
+
+            // 자물쇠 생성 (320 + 600 + 108 = 1028)
+            createLock('lock3', [1, 0, 2, 8], 'num', () => {
+                document.getElementById('btn3').style.display = 'block';
+                setTimeout(() => {
+                    alert("✅ 정답입니다!\n\n320 + 600 + 108 = 1028\n\n'수학을 잘 푸는구나... 다음 시험도 잘 보거라.'\n\n찰칵! 세 번째 자물쇠가 열렸습니다.");
+                }, 500);
+            });
+        }
+
+        // Enter 키로 제출
+        document.getElementById('answerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+    </script>
+</body>
+
+</html>

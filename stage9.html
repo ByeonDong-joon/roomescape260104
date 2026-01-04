@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9단계: 저승의 강</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            background-image: url('stage9bg.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .container {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out 3s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        h2 {
+            font-size: 24px;
+            color: #FFFFFF;
+            text-shadow: 2px 2px 4px #000;
+            margin: 5px 0;
+        }
+
+        .story-text {
+            font-size: 14px;
+            color: #FFFFFF;
+            margin: 5px 0;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+
+        .story-text strong {
+            color: #e74c3c;
+        }
+
+        /* 게임 영역 */
+        .game-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* 강변 */
+        .shore {
+            width: 120px;
+            height: 320px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        .left-shore {
+            background-image: url('leftside.png');
+            background-color: rgba(30, 30, 50, 0.8);
+        }
+
+        .right-shore {
+            background-image: url('rightside.png');
+            background-color: rgba(30, 50, 30, 0.8);
+        }
+
+        .shore-title {
+            color: #FFD700;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .characters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            min-height: 150px;
+            align-content: flex-start;
+        }
+
+        /* 캐릭터 */
+        .character {
+            width: 55px;
+            height: 55px;
+            cursor: grab;
+            transition: transform 0.2s;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+
+        .character:hover {
+            transform: scale(1.1);
+        }
+
+        .character.selected {
+            border-color: #FFD700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+
+        .character.student {
+            background-image: url('student.png');
+            background-size: cover;
+        }
+
+        .character.ghost {
+            background-image: url('ghost.png');
+            background-size: cover;
+        }
+
+        /* 강 & 보트 */
+        .river {
+            width: 450px;
+            height: 320px;
+            background: linear-gradient(180deg, rgba(20, 40, 80, 0.6) 0%, rgba(10, 20, 40, 0.8) 100%);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .river-title {
+            position: absolute;
+            top: 10px;
+            color: #87CEEB;
+            font-size: 14px;
+        }
+
+        .boat-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .boat {
+            width: 160px;
+            height: 70px;
+            background-image: url('boat.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            transition: transform 0.8s ease-in-out;
+        }
+
+        .boat.left {
+            transform: translateX(-130px);
+        }
+
+        .boat.right {
+            transform: translateX(130px);
+        }
+
+        .boat-slot {
+            width: 50px;
+            height: 50px;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .boat-slot .character {
+            width: 45px;
+            height: 45px;
+        }
+
+        /* 버튼 */
+        .controls-area {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .move-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .move-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        /* 상태 표시 */
+        .status-area {
+            margin-top: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .status-area.danger {
+            background: rgba(231, 76, 60, 0.8);
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .next-btn {
+            margin-top: 15px;
+        }
+
+        /* 힌트 */
+        .hint-area {
+            display: none;
+            margin-top: 10px;
+            background: rgba(241, 196, 15, 0.9);
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🛶 9단계: 저승의 강</h2>
+
+        <p class="story-text">
+            "학교 뒤편에 검은 강이 흐른다. 3명의 학생과 3명의 귀신이 건너야 해.<br>
+            ⚠️ <strong>귀신이 학생보다 많으면 학생이 잡혀간다!</strong> 보트는 최대 2명까지."
+        </p>
+
+        <div class="game-area">
+            <!-- 왼쪽 강변 -->
+            <div class="shore left-shore" id="leftShore">
+                <span class="shore-title">🌑 이쪽 강변</span>
+                <div class="characters" id="leftCharacters">
+                    <!-- 캐릭터들이 여기에 배치됨 -->
+                </div>
+            </div>
+
+            <!-- 강 & 보트 -->
+            <div class="river">
+                <span class="river-title">🌊 저승의 강</span>
+                <div class="boat-area">
+                    <div class="boat left" id="boat">
+                        <div class="boat-slot" id="slot1"></div>
+                        <div class="boat-slot" id="slot2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오른쪽 강변 -->
+            <div class="shore right-shore" id="rightShore">
+                <span class="shore-title">🌕 저쪽 강변</span>
+                <div class="characters" id="rightCharacters">
+                    <!-- 도착한 캐릭터들 -->
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-area">
+            <button class="action-btn move-btn" onclick="moveBoat()">🛶 보트 출발!</button>
+            <button class="action-btn reset-btn" onclick="resetGame()">🔄 다시 시작</button>
+        </div>
+
+        <div class="status-area" id="statusArea">
+            왼쪽: 학생 3명, 귀신 3명 | 오른쪽: 학생 0명, 귀신 0명
+        </div>
+
+        <div class="hint-area" id="hintArea">
+            💡 힌트: 먼저 귀신 2명을 보내고, 1명이 돌아오게 해보세요!
+        </div>
+
+        <button class="next-btn" id="btn9" onclick="location.href='stage10.html'">
+            다음 단계로 이동 ➡️
+        </button>
+    </div>
+
+    <script>
+        // 게임 상태
+        let boatPosition = 'left'; // 'left' or 'right'
+        let leftStudents = 3;
+        let leftGhosts = 3;
+        let rightStudents = 0;
+        let rightGhosts = 0;
+        let boatPassengers = []; // [{type: 'student'/'ghost', element: div}]
+        let gameWon = false;
+
+        // 초기화
+        function initGame() {
+            const leftChars = document.getElementById('leftCharacters');
+            leftChars.innerHTML = '';
+
+            // 학생 3명
+            for (let i = 0; i < 3; i++) {
+                const char = createCharacter('student', i);
+                leftChars.appendChild(char);
+            }
+
+            // 귀신 3명
+            for (let i = 0; i < 3; i++) {
+                const char = createCharacter('ghost', i);
+                leftChars.appendChild(char);
+            }
+
+            document.getElementById('rightCharacters').innerHTML = '';
+            document.getElementById('slot1').innerHTML = '';
+            document.getElementById('slot2').innerHTML = '';
+
+            updateStatus();
+        }
+
+        function createCharacter(type, id) {
+            const char = document.createElement('div');
+            char.className = `character ${type}`;
+            char.dataset.type = type;
+            char.dataset.id = `${type}_${id}`;
+            char.draggable = true;
+
+            // 드래그 이벤트
+            char.addEventListener('dragstart', handleDragStart);
+            char.addEventListener('click', handleClick);
+
+            return char;
+        }
+
+        // 클릭으로 보트에 태우기/내리기
+        function handleClick(e) {
+            const char = e.target;
+            const parent = char.parentElement;
+
+            // 보트에 있으면 내리기
+            if (parent.classList.contains('boat-slot')) {
+                const shore = boatPosition === 'left' ?
+                    document.getElementById('leftCharacters') :
+                    document.getElementById('rightCharacters');
+                shore.appendChild(char);
+                boatPassengers = boatPassengers.filter(p => p.element !== char);
+                updateCounts();
+                return;
+            }
+
+            // 강변에 있으면 보트에 태우기
+            const currentShore = boatPosition === 'left' ? 'leftCharacters' : 'rightCharacters';
+            if (parent.id !== currentShore) {
+                alert("보트가 있는 쪽에서만 탈 수 있어요!");
+                return;
+            }
+
+            if (boatPassengers.length >= 2) {
+                alert("보트에는 최대 2명까지만 탈 수 있어요!");
+                return;
+            }
+
+            // 빈 슬롯 찾기
+            const slot1 = document.getElementById('slot1');
+            const slot2 = document.getElementById('slot2');
+            const targetSlot = slot1.children.length === 0 ? slot1 :
+                (slot2.children.length === 0 ? slot2 : null);
+
+            if (targetSlot) {
+                targetSlot.appendChild(char);
+                boatPassengers.push({ type: char.dataset.type, element: char });
+                updateCounts();
+            }
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+        }
+
+        // 보트 이동
+        function moveBoat() {
+            if (gameWon) return;
+
+            if (boatPassengers.length === 0) {
+                alert("보트에 최소 1명은 타야 이동할 수 있어요!");
+                return;
+            }
+
+            const boat = document.getElementById('boat');
+            const targetShore = boatPosition === 'left' ? 'right' : 'left';
+
+            // 보트 이동 애니메이션
+            boat.classList.remove(boatPosition);
+            boat.classList.add(targetShore);
+            boatPosition = targetShore;
+
+            // 카운트 업데이트
+            updateCounts();
+
+            // 승리/패배 체크
+            setTimeout(() => {
+                if (checkGameOver()) {
+                    return;
+                }
+                if (checkWin()) {
+                    return;
+                }
+                updateStatus();
+            }, 500);
+        }
+
+        function updateCounts() {
+            leftStudents = document.querySelectorAll('#leftCharacters .student').length;
+            leftGhosts = document.querySelectorAll('#leftCharacters .ghost').length;
+            rightStudents = document.querySelectorAll('#rightCharacters .student').length;
+            rightGhosts = document.querySelectorAll('#rightCharacters .ghost').length;
+
+            // 보트에 있는 승객도 현재 위치에 포함
+            boatPassengers.forEach(p => {
+                if (boatPosition === 'left') {
+                    if (p.type === 'student') leftStudents++;
+                    else leftGhosts++;
+                } else {
+                    if (p.type === 'student') rightStudents++;
+                    else rightGhosts++;
+                }
+            });
+
+            updateStatus();
+        }
+
+        function updateStatus() {
+            const status = document.getElementById('statusArea');
+            status.textContent = `왼쪽: 학생 ${leftStudents}명, 귀신 ${leftGhosts}명 | 오른쪽: 학생 ${rightStudents}명, 귀신 ${rightGhosts}명`;
+            status.classList.remove('danger');
+        }
+
+        function checkGameOver() {
+            // 왼쪽에서 귀신 > 학생 (학생이 있을 때)
+            const leftS = document.querySelectorAll('#leftCharacters .student').length;
+            const leftG = document.querySelectorAll('#leftCharacters .ghost').length;
+            const rightS = document.querySelectorAll('#rightCharacters .student').length;
+            const rightG = document.querySelectorAll('#rightCharacters .ghost').length;
+
+            if ((leftS > 0 && leftG > leftS) || (rightS > 0 && rightG > rightS)) {
+                document.getElementById('statusArea').classList.add('danger');
+                setTimeout(() => {
+                    alert("💀 귀신이 학생보다 많아졌다!\n\n학생이 잡혀갔습니다... 다시 시도하세요!");
+                    resetGame();
+                }, 300);
+                return true;
+            }
+            return false;
+        }
+
+        function checkWin() {
+            const rightS = document.querySelectorAll('#rightCharacters .student').length;
+            const rightG = document.querySelectorAll('#rightCharacters .ghost').length;
+
+            // 보트에 있는 승객도 포함해서 체크
+            let totalRight = rightS + rightG;
+            if (boatPosition === 'right') {
+                totalRight += boatPassengers.length;
+            }
+
+            if (totalRight === 6 && boatPosition === 'right') {
+                // 보트에서 모두 내리기
+                const rightChars = document.getElementById('rightCharacters');
+                boatPassengers.forEach(p => {
+                    rightChars.appendChild(p.element);
+                });
+                boatPassengers = [];
+
+                gameWon = true;
+                setTimeout(() => {
+                    alert("🎉 모두 무사히 강을 건넜다!\n\n'죽음의 강도 너희를 막지 못했구나...'\n\n찰칵! 아홉 번째 자물쇠가 열렸습니다.");
+                    document.getElementById('btn9').style.display = 'block';
+                }, 300);
+                return true;
+            }
+            return false;
+        }
+
+        function resetGame() {
+            boatPosition = 'left';
+            boatPassengers = [];
+            leftStudents = 3;
+            leftGhosts = 3;
+            rightStudents = 0;
+            rightGhosts = 0;
+            gameWon = false;
+
+            document.getElementById('boat').classList.remove('right');
+            document.getElementById('boat').classList.add('left');
+
+            initGame();
+        }
+
+        // 3분 후 힌트
+        setTimeout(() => {
+            if (!gameWon) {
+                document.getElementById('hintArea').style.display = 'block';
+            }
+        }, 180000);
+
+        // 게임 시작
+        initGame();
+    </script>
+</body>
+
+</html>

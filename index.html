@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>밤의 학교: 11번째 별의 전설</title>
+    <!-- 으스스한 폰트 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nanum+Pen+Script&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 배경 이미지 설정 */
+        body {
+            background-image: url('indexbg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* 으스스한 폰트 적용 */
+        .spooky-title {
+            font-family: 'Creepster', 'Nanum Pen Script', cursive;
+            letter-spacing: 3px;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            92% {
+                opacity: 1;
+            }
+
+            93% {
+                opacity: 0.3;
+            }
+
+            94% {
+                opacity: 1;
+            }
+
+            96% {
+                opacity: 0.5;
+            }
+
+            97% {
+                opacity: 1;
+            }
+        }
+
+        .ghost-text {
+            animation: ghostFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes ghostFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .chalk-effect {
+            font-family: 'Nanum Pen Script', cursive;
+            font-size: 24px;
+            color: #e0e0e0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 프롤로그 텍스트에 손글씨 폰트 적용 */
+        .prologue p {
+            font-family: 'Nanum Pen Script', cursive;
+            font-size: 22px;
+        }
+
+        .prologue .quote {
+            font-family: 'Nanum Pen Script', cursive;
+            font-size: 26px;
+        }
+
+        /* 음악 시작 버튼 */
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-family: 'Nanum Pen Script', cursive;
+            background: rgba(155, 89, 182, 0.8);
+            color: white;
+            border: 2px solid #9b59b6;
+            border-radius: 25px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4);
+        }
+
+        .music-btn:hover {
+            background: rgba(155, 89, 182, 1);
+            transform: scale(1.05);
+        }
+
+        .music-btn.playing {
+            background: rgba(46, 204, 113, 0.8);
+            border-color: #2ecc71;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 음악 시작 버튼 -->
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵 음악 시작</button>
+
+    <div class="container">
+        <h1 class="spooky-title">👻 밤의 학교: 11번째 별의 전설</h1>
+
+        <div class="prologue">
+            <h3>📖 프롤로그</h3>
+            <p>우리 학교는 내년이면 <strong style="color: #e74c3c;">개교 100주년</strong>.</p>
+            <p>전설에 따르면 100년마다 학교를 지키는 <strong>'수호신'</strong>이 깨어나<br>
+                그 해의 학생들을 시험한다고 한다...</p>
+
+            <p class="quote ghost-text">"과연 너희가 진정한 '별 11기'인지 증명할 수 있겠느냐?"</p>
+
+            <p>하교 시간. 집에 가려는데 갑자기 <strong style="color: #e74c3c;">교실 문이 잠겼다.</strong></p>
+            <p>불이 깜빡이더니, 칠판에 저절로 글씨가 써지기 시작한다.</p>
+
+            <p class="quote chalk-effect" style="background: rgba(50, 50, 50, 0.8); padding: 15px; border-radius: 8px;">
+                "10개의 시험을 통과하라.<br>
+                그래야만 이 문이 열릴 것이다.<br>
+                — 100년의 수호신 —"
+            </p>
+
+            <p>친구들과 눈을 마주친다.<br>
+                긴장되지만... 우리는 <strong style="color: #f1c40f;">별 11기</strong>니까!</p>
+            <p><strong>반드시 탈출한다!</strong></p>
+        </div>
+
+        <div
+            style="background: rgba(155, 89, 182, 0.15); padding: 20px; border-radius: 10px; margin: 30px 0; border: 1px solid rgba(155, 89, 182, 0.3);">
+            <h3>✅ 게임 진행 안내</h3>
+            <p style="font-size: 18px;">이 게임은 총 <strong style="color: #e74c3c;">10단계</strong>로 이루어져 있어요.</p>
+            <p style="font-size: 18px;">각 단계를 클리어하면 다음 단계로 이동할 수 있어요.</p>
+            <p style="font-size: 18px;">비밀번호는 <strong>자물쇠를 돌려</strong> 맞추는 방식이에요.</p>
+            <p style="font-size: 18px; color: #9b59b6;">(딸깍! 딸깍! 맞으면 <strong>'찰칵!'</strong> 잠금 해제 👻)</p>
+        </div>
+
+        <button class="next-btn" style="display:inline-block;" onclick="location.href='stage1.html'">👻 시험 시작하기</button>
+    </div>
+
+    <!-- 배경 음악 -->
+    <audio id="bgm" src="bgm.mp3" loop></audio>
+
+    <script>
+        const bgm = document.getElementById('bgm');
+        const musicBtn = document.getElementById('musicBtn');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                bgm.pause();
+                musicBtn.textContent = '🎵 음악 시작';
+                musicBtn.classList.remove('playing');
+            } else {
+                bgm.play();
+                musicBtn.textContent = '🔇 음악 정지';
+                musicBtn.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        }
+    </script>
+</body>
+
+</html>
